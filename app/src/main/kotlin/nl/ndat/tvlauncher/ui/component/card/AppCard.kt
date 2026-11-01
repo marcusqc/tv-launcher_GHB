@@ -31,6 +31,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.StandardCardContainer
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
+import nl.ndat.tvlauncher.ui.theme.GhostCard
 import nl.ndat.tvlauncher.data.sqldelight.App
 import nl.ndat.tvlauncher.ui.component.PopupContainer
 import nl.ndat.tvlauncher.util.createDrawable
@@ -87,11 +88,8 @@ fun AppCard(
 							.height(baseHeight)
 							.aspectRatio(16f / 9f),
 						interactionSource = interactionSource,
-						border = CardDefaults.border(
-							focusedBorder = Border(
-								border = BorderStroke(2.dp, imagePrimaryColor ?: MaterialTheme.colorScheme.border),
-							)
-						),
+						border = GhostCard.border(),
+						glow = GhostCard.glow(),
 						onClick = {
 							if (launchIntentUri != null) {
 								context.startActivity(Intent.parseUri(launchIntentUri, 0))

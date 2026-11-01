@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GHB logo: an original cartoon ghost in a red "no ghosts" sign, with an ectoplasm glow -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="100dp"
+	android:height="100dp"
+	android:viewportWidth="100"
+	android:viewportHeight="100">
+	<!-- Dark disc -->
+	<path
+		android:fillColor="#0B140B"
+		android:pathData="M50,8 a42,42 0 1,1 0,84 a42,42 0 1,1 0,-84 Z" />
+	<!-- Arms -->
+	<path
+		android:fillColor="#F4FFF0"
+		android:strokeColor="#000000"
+		android:strokeWidth="2"
+		android:pathData="M31,53 C24,49 20,43 22,37 C26,39 29,44 32,47 Z M69,57 C75,56 80,59 81,64 C77,64 73,62 69,62 Z" />
+	<!-- Ectoplasm glow around the body -->
+	<path
+		android:strokeColor="#807CFC00"
+		android:strokeWidth="6"
+		android:strokeLineJoin="round"
+		android:pathData="M30,50 C30,33 39,24 50,24 C61,24 70,33 70,50 L70,76 Q66.7,70 63.3,76 Q60,82 56.7,76 Q53.3,70 50,76 Q46.7,82 43.3,76 Q40,70 36.7,76 Q33.3,82 30,76 Z" />
+	<!-- Body -->
+	<path
+		android:fillColor="#F4FFF0"
+		android:strokeColor="#000000"
+		android:strokeWidth="2"
+		android:strokeLineJoin="round"
+		android:pathData="M30,50 C30,33 39,24 50,24 C61,24 70,33 70,50 L70,76 Q66.7,70 63.3,76 Q60,82 56.7,76 Q53.3,70 50,76 Q46.7,82 43.3,76 Q40,70 36.7,76 Q33.3,82 30,76 Z" />
+	<!-- Eyes and surprised mouth -->
+	<path
+		android:fillColor="#000000"
+		android:pathData="M40.5,43 a3.5,5 0 1,0 7,0 a3.5,5 0 1,0 -7,0 Z M52.5,43 a3.5,5 0 1,0 7,0 a3.5,5 0 1,0 -7,0 Z M46,58 a4,5 0 1,0 8,0 a4,5 0 1,0 -8,0 Z" />
+	<!-- Eye highlights -->
+	<path
+		android:fillColor="#FFFFFF"
+		android:pathData="M42.5,41 a1.2,1.6 0 1,0 2.4,0 a1.2,1.6 0 1,0 -2.4,0 Z M54.5,41 a1.2,1.6 0 1,0 2.4,0 a1.2,1.6 0 1,0 -2.4,0 Z" />
+	<!-- Red ring and slash -->
+	<path
+		android:strokeColor="#E4252B"
+		android:strokeWidth="7"
+		android:pathData="M50,8 a42,42 0 1,1 0,84 a42,42 0 1,1 0,-84 Z" />
+	<path
+		android:strokeColor="#E4252B"
+		android:strokeWidth="7"
+		android:pathData="M20.3,20.3 L79.7,79.7" />
+</vector>

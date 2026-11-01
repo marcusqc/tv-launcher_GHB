@@ -1,10 +1,5 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-	android:width="24dp"
-	android:height="24dp"
-	android:tint="@color/banner_foreground"
-	android:viewportWidth="24"
-	android:viewportHeight="24">
-	<path
-		android:fillColor="#000000"
-		android:pathData="M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z" />
-</vector>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon foreground: the logo kept inside the 66/108 safe zone -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+	android:drawable="@drawable/ic_ghost_logo"
+	android:inset="19%" />

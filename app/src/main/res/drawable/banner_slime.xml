@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ectoplasm dripping from the top edge of the banner -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="320dp"
+	android:height="180dp"
+	android:viewportWidth="320"
+	android:viewportHeight="180">
+	<path
+		android:fillColor="#7CFC00"
+		android:pathData="M0,0 L320,0 L320,12 C300,12 298,16 298,26 C298,36 288,36 288,26 C288,16 280,12 250,12 C230,12 228,18 228,40 C228,52 216,52 216,40 C216,18 210,12 180,12 C150,12 150,16 150,22 C150,30 142,30 142,22 C142,16 140,12 110,12 C90,12 88,18 88,34 C88,46 76,46 76,34 C76,18 72,12 40,12 C25,12 24,16 24,24 C24,32 16,32 16,24 C16,16 14,12 0,12 Z" />
+	<path
+		android:fillColor="#7CFC00"
+		android:pathData="M217,60 a5,6 0 1,0 10,0 a5,6 0 1,0 -10,0 Z M78,52 a4,5 0 1,0 8,0 a4,5 0 1,0 -8,0 Z" />
+</vector>

@@ -5,8 +5,13 @@
 		android:height="180dp"
 		android:drawable="@drawable/ic_launcher_background" />
 	<item
-		android:width="128dp"
-		android:height="128dp"
-		android:drawable="@drawable/ic_launcher_foreground"
+		android:width="320dp"
+		android:height="180dp"
+		android:drawable="@drawable/banner_slime" />
+	<item
+		android:width="130dp"
+		android:height="130dp"
+		android:top="30dp"
+		android:drawable="@drawable/ic_ghost_logo"
 		android:gravity="center" />
 </layer-list>

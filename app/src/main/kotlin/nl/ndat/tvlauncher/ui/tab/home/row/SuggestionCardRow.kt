@@ -1,5 +1,6 @@
 package nl.ndat.tvlauncher.ui.tab.home.row
 
+import nl.ndat.tvlauncher.ui.theme.GhostCard
 import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -90,6 +91,8 @@ private fun SuggestionCard(
 		modifier = modifier
 			.height(100.dp)
 			.aspectRatio(16f / 9f),
+		border = GhostCard.border(),
+		glow = GhostCard.glow(),
 		onClick = {
 			try {
 				context.startActivity(Intent(suggestion.intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

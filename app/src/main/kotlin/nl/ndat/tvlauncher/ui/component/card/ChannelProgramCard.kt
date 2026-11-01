@@ -24,6 +24,7 @@ import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.MaterialTheme
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import nl.ndat.tvlauncher.ui.theme.GhostCard
 import nl.ndat.tvlauncher.data.sqldelight.ChannelProgram
 
 @Composable
@@ -39,11 +40,8 @@ fun ChannelProgramCard(
 		modifier = modifier
 			.height(baseHeight)
 			.aspectRatio(program.posterArtAspectRatio?.floatValue ?: 1f),
-		border = CardDefaults.border(
-			focusedBorder = Border(
-				border = BorderStroke(2.dp, imagePrimaryColor ?: MaterialTheme.colorScheme.border),
-			)
-		),
+		border = GhostCard.border(),
+		glow = GhostCard.glow(),
 		onClick = {
 			if (program.intentUri != null) {
 				context.startActivity(Intent.parseUri(program.intentUri, 0))

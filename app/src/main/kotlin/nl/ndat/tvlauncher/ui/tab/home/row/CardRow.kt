@@ -1,5 +1,7 @@
 package nl.ndat.tvlauncher.ui.tab.home.row
 
+import androidx.compose.ui.text.font.FontWeight
+import nl.ndat.tvlauncher.ui.theme.GhostColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,6 +32,8 @@ fun CardRow(
 		Text(
 			text = title,
 			fontSize = 18.sp,
+			fontWeight = FontWeight.SemiBold,
+			color = GhostColors.Ecto,
 			modifier = Modifier.padding(
 				vertical = 4.dp,
 				horizontal = 48.dp,
