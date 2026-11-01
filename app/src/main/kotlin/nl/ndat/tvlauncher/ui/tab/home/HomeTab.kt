@@ -15,6 +15,7 @@ import nl.ndat.tvlauncher.R
 import nl.ndat.tvlauncher.data.resolver.ChannelResolver
 import nl.ndat.tvlauncher.ui.tab.home.row.AppCardRow
 import nl.ndat.tvlauncher.ui.tab.home.row.ChannelProgramCardRow
+import nl.ndat.tvlauncher.ui.tab.home.row.SuggestionCardRow
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -25,6 +26,7 @@ fun HomeTab(
 	val apps by viewModel.apps.collectAsState()
 	val channels by viewModel.channels.collectAsState()
 	val watchNextPrograms by viewModel.watchNextPrograms.collectAsState()
+	val suggestionRows by viewModel.suggestionRows.collectAsState()
 
 	LazyColumn(
 		verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -45,6 +47,13 @@ fun HomeTab(
 				programs = watchNextPrograms,
 				app = null,
 			)
+		}
+
+		items(
+			items = suggestionRows,
+			key = { row -> row.id }
+		) { row ->
+			SuggestionCardRow(row = row)
 		}
 
 		items(

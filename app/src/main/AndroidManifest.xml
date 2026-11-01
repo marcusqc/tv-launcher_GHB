@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools">
 
 	<uses-permission android:name="android.permission.INTERNET" />
+	<!-- Lets the launcher set its screensaver as the system one; granted once with
+	     adb shell pm grant nl.ndat.tvlauncher android.permission.WRITE_SECURE_SETTINGS -->
+	<uses-permission
+		android:name="android.permission.WRITE_SECURE_SETTINGS"
+		tools:ignore="ProtectedPermissions" />
 	<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
 	<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 	<uses-permission android:name="android.permission.READ_TV_LISTINGS" />
@@ -45,6 +51,43 @@
 				<category android:name="android.intent.category.MONKEY" />
 			</intent-filter>
 		</activity>
+
+		<!-- Opens this launcher instead of the stock home screen (Fire OS doesn't allow changing it) -->
+		<service
+			android:name=".service.HomeOverrideService"
+			android:exported="true"
+			android:label="@string/home_override_service_label"
+			android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+			<intent-filter>
+				<action android:name="android.accessibilityservice.AccessibilityService" />
+			</intent-filter>
+
+			<meta-data
+				android:name="android.accessibilityservice"
+				android:resource="@xml/home_override_service" />
+		</service>
+
+		<!-- Screensaver: NASA image galleries (Hubble, Webb, ISS, Apollo...) -->
+		<service
+			android:name=".screensaver.SpaceDreamService"
+			android:exported="true"
+			android:label="@string/screensaver_name"
+			android:permission="android.permission.BIND_DREAM_SERVICE">
+			<intent-filter>
+				<action android:name="android.service.dreams.DreamService" />
+				<category android:name="android.intent.category.DEFAULT" />
+			</intent-filter>
+
+			<meta-data
+				android:name="android.service.dream"
+				android:resource="@xml/space_dream" />
+		</service>
+
+		<activity
+			android:name=".screensaver.ScreensaverPreviewActivity"
+			android:exported="false"
+			android:excludeFromRecents="true"
+			android:theme="@style/Theme.TVLauncher" />
 
 		<receiver
 			android:name=".data.receiver.PackageChangeReceiver"

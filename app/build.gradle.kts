@@ -1,8 +1,15 @@
+import java.util.Properties
+
 plugins {
 	alias(libs.plugins.android.app)
 	alias(libs.plugins.kotlin.compose)
 	alias(libs.plugins.sqldelight)
 	alias(libs.plugins.kotlin.serialization)
+}
+
+val tmdbApiKey: String = Properties().run {
+	rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+	getProperty("tmdb.apiKey", "").trim()
 }
 
 kotlin {
@@ -18,8 +25,11 @@ android {
 		targetSdk = libs.versions.android.targetSdk.get().toInt()
 
 		applicationId = "nl.ndat.tvlauncher"
-		versionCode = 1_00_00
-		versionName = "1.0.0"
+		versionCode = 1_03_07
+		versionName = "3.7_cld"
+
+		// TMDB key for the home suggestions, from local.properties (tmdb.apiKey=...). Empty disables them.
+		buildConfigField("String", "TMDB_API_KEY", "\"$tmdbApiKey\"")
 	}
 
 	buildFeatures {

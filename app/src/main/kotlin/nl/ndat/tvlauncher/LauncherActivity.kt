@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
+import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.Lifecycle
@@ -16,6 +17,8 @@ import kotlinx.coroutines.launch
 import nl.ndat.tvlauncher.data.repository.AppRepository
 import nl.ndat.tvlauncher.data.repository.ChannelRepository
 import nl.ndat.tvlauncher.data.repository.InputRepository
+import nl.ndat.tvlauncher.data.suggestion.SuggestionRepository
+import nl.ndat.tvlauncher.service.HomeOverride
 import nl.ndat.tvlauncher.ui.AppBase
 import nl.ndat.tvlauncher.util.DefaultLauncherHelper
 import org.koin.android.ext.android.inject
@@ -29,6 +32,7 @@ class LauncherActivity : ComponentActivity() {
 	private val appRepository: AppRepository by inject()
 	private val inputRepository: InputRepository by inject()
 	private val channelRepository: ChannelRepository by inject()
+	private val suggestionRepository: SuggestionRepository by inject()
 
 	private val permissionsLauncher =
 		registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
@@ -39,6 +43,10 @@ class LauncherActivity : ComponentActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 
+		// A home screen doesn't close on Back. Registered before the content so in-app navigation
+		// (e.g. going back from "All apps") still takes priority.
+		onBackPressedDispatcher.addCallback(this) { }
+
 		setContent {
 			AppBase()
 		}
@@ -47,6 +55,9 @@ class LauncherActivity : ComponentActivity() {
 
 		lifecycleScope.launch {
 			repeatOnLifecycle(Lifecycle.State.RESUMED) {
+				// Network, so don't hold up the local refreshes below
+				launch { suggestionRepository.refresh() }
+
 				appRepository.refreshAllApplications()
 				inputRepository.refreshAllInputs()
 				channelRepository.refreshAllChannels()
@@ -57,6 +68,9 @@ class LauncherActivity : ComponentActivity() {
 	override fun onResume() {
 		super.onResume()
 
+		// Refresh the home override button after returning from the accessibility settings
+		HomeOverride.stateVersion.intValue++
+
 		// Request missing permissions
 		val missingPermissions = PERMISSIONS
 			.filter { permission -> checkCallingOrSelfPermission(permission) != PackageManager.PERMISSION_GRANTED }
@@ -65,6 +79,10 @@ class LauncherActivity : ComponentActivity() {
 	}
 
 	private fun validateDefaultLauncher() {
+		// The home override service already replaces the stock home screen (Fire OS ignores the role request,
+		// so asking would show the dialog on every Home press)
+		if (HomeOverride.isServiceEnabled(this)) return
+
 		if (!defaultLauncherHelper.isDefaultLauncher() && defaultLauncherHelper.canRequestDefaultLauncher()) {
 			val intent = defaultLauncherHelper.requestDefaultLauncherIntent()
 			@Suppress("DEPRECATION")

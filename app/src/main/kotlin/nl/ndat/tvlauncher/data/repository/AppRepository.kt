@@ -21,7 +21,8 @@ class AppRepository(
 				.executeAsList()
 				.map { it.id }
 				.subtract(apps.map { it.id }.toSet())
-				.forEach { id -> database.apps.removeById(id) }
+				// Multi-statement queries are lazy: they only run when awaited
+				.forEach { id -> database.apps.removeById(id).await() }
 
 			// Upsert all found
 			apps.forEach { app -> commitApp(app) }
@@ -46,7 +47,7 @@ class AppRepository(
 	suspend fun refreshApplication(packageName: String) = withContext(Dispatchers.IO) {
 		val app = appResolver.getApplication(context, packageName)
 
-		if (app == null) database.apps.removeByPackageName(packageName)
+		if (app == null) database.apps.removeByPackageName(packageName).await()
 		else commitApp(app)
 	}
 

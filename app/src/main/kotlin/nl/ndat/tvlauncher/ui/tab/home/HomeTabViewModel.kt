@@ -9,11 +9,15 @@ import nl.ndat.tvlauncher.data.repository.AppRepository
 import nl.ndat.tvlauncher.data.repository.ChannelRepository
 import nl.ndat.tvlauncher.data.sqldelight.App
 import nl.ndat.tvlauncher.data.sqldelight.Channel
+import nl.ndat.tvlauncher.data.suggestion.SuggestionRepository
 
 class HomeTabViewModel(
 	private val appRepository: AppRepository,
 	private val channelRepository: ChannelRepository,
+	suggestionRepository: SuggestionRepository,
 ) : ViewModel() {
+	val suggestionRows = suggestionRepository.rows
+
 	val apps = appRepository.getFavoriteApps()
 		.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
