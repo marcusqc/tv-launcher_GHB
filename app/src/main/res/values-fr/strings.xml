@@ -15,7 +15,7 @@
 	<string name="home_override_off">Accueil d\'origine rétabli</string>
 	<string name="home_override_enable_service">Activez « Accueil TV Launcher » dans Accessibilité</string>
 	<string name="home_override_no_settings">Paramètres d\'accessibilité indisponibles. Lancez : adb shell settings put secure enabled_accessibility_services nl.ndat.tvlauncher/.service.HomeOverrideService</string>
-	<string name="screensaver_name">Galeries de la NASA</string>
+	<string name="screensaver_name">Galeries espace et New York</string>
 	<string name="screensaver">Écran de veille</string>
 	<string name="screensaver_gallery">Galerie</string>
 	<string name="screensaver_interval">Durée par image</string>

@@ -27,7 +27,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.BorderStroke
+import androidx.tv.material3.Border
 import androidx.tv.material3.Button
+import androidx.tv.material3.ListItemDefaults
+import nl.ndat.tvlauncher.ui.theme.GhostColors
 import androidx.tv.material3.Icon
 import androidx.tv.material3.IconButton
 import androidx.tv.material3.DenseListItem
@@ -91,6 +95,8 @@ private fun ScreensaverDialog(onDismiss: () -> Unit) = Dialog(
 				SpaceGallery.entries.forEachIndexed { i, entry ->
 					DenseListItem(
 						modifier = if (entry == gallery) Modifier.focusRequester(selectedFocus) else Modifier,
+						colors = focusColors(),
+						border = focusBorder(),
 						selected = entry == gallery,
 						onClick = {
 							gallery = entry
@@ -107,6 +113,8 @@ private fun ScreensaverDialog(onDismiss: () -> Unit) = Dialog(
 				SectionTitle(stringResource(R.string.screensaver_interval))
 				ScreensaverSettings.intervalChoices.forEach { seconds ->
 					DenseListItem(
+						colors = focusColors(),
+						border = focusBorder(),
 						selected = seconds == interval,
 						onClick = {
 							interval = seconds
@@ -140,6 +148,21 @@ private fun ScreensaverDialog(onDismiss: () -> Unit) = Dialog(
 		}
 	}
 }
+
+// Focused rows stay dark with a green outline, so the green radio button remains visible
+@Composable
+private fun focusColors() = ListItemDefaults.colors(
+	focusedContainerColor = GhostColors.EctoDeep,
+	focusedContentColor = GhostColors.Ecto,
+	focusedSelectedContainerColor = GhostColors.EctoDeep,
+	focusedSelectedContentColor = GhostColors.Ecto,
+)
+
+@Composable
+private fun focusBorder() = ListItemDefaults.border(
+	focusedBorder = Border(BorderStroke(2.dp, GhostColors.Ecto)),
+	focusedSelectedBorder = Border(BorderStroke(2.dp, GhostColors.Ecto)),
+)
 
 @Composable
 private fun SectionTitle(text: String) = Text(

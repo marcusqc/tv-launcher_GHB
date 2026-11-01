@@ -17,7 +17,7 @@
 	<string name="home_override_off">Stock home screen restored</string>
 	<string name="home_override_enable_service">Turn on \"TV Launcher home screen\" in Accessibility</string>
 	<string name="home_override_no_settings">Accessibility settings unavailable. Run: adb shell settings put secure enabled_accessibility_services nl.ndat.tvlauncher/.service.HomeOverrideService</string>
-	<string name="screensaver_name">NASA galleries</string>
+	<string name="screensaver_name">Space and New York galleries</string>
 	<string name="screensaver">Screensaver</string>
 	<string name="screensaver_gallery">Gallery</string>
 	<string name="screensaver_interval">Time per image</string>
