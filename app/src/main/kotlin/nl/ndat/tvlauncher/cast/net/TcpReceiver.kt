@@ -14,6 +14,7 @@ import java.net.Socket
 
 /**
  * Serveur TCP à un seul client, partagé par la vidéo (5000) et l'audio (5001).
+ * Un nouveau client remplace celui en cours.
  *
  * - Le port est lié avec reuseAddress AVANT bind, pour pouvoir relancer l'app tout de suite.
  * - Délai de lecture : le PC envoie en continu, donc une connexion muette (Wi-Fi coupé,
@@ -32,6 +33,7 @@ class TcpReceiver(
 
     @Volatile private var serverSocket: ServerSocket? = null
     @Volatile private var activeSocket: Socket? = null
+    private val sessionLock = Any()
 
     @Synchronized
     fun start() {
@@ -56,15 +58,12 @@ class TcpReceiver(
                         socket.soTimeout = readTimeoutMs
                     } catch (_: Exception) {
                     }
+                    // Le dernier PC connecté remplace le précédent (sinon il attendrait derrière lui
+                    // sans être lu, par exemple derrière un émetteur resté ouvert par erreur)
+                    val previous = activeSocket
                     activeSocket = socket
-                    try {
-                        onClient(socket)
-                    } catch (_: Exception) {
-                        // Client déconnecté, délai dépassé ou flux invalide : on attend le suivant
-                    } finally {
-                        closeQuietly(socket)
-                        if (activeSocket === socket) activeSocket = null
-                    }
+                    previous?.let { closeQuietly(it) }
+                    scope.launch { runSession(socket) }
                 }
             } catch (e: Exception) {
                 if (isActive && serverSocket === ss) {
@@ -73,6 +72,25 @@ class TcpReceiver(
             } finally {
                 closeQuietly(ss)
                 if (serverSocket === ss) serverSocket = null
+            }
+        }
+    }
+
+    private fun runSession(socket: Socket) {
+        // Une seule session à la fois (parseur et décodeur partagés) : attendre que la précédente,
+        // dont le socket vient d'être fermé, ait fini de se terminer
+        synchronized(sessionLock) {
+            if (activeSocket !== socket) {
+                closeQuietly(socket) // déjà remplacée par une connexion plus récente
+                return
+            }
+            try {
+                onClient(socket)
+            } catch (_: Exception) {
+                // Client déconnecté, remplacé, délai dépassé ou flux invalide
+            } finally {
+                closeQuietly(socket)
+                if (activeSocket === socket) activeSocket = null
             }
         }
     }
