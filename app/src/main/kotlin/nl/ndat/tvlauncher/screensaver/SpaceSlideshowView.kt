@@ -85,7 +85,7 @@ class SpaceSlideshowView(context: Context) : FrameLayout(context) {
 		var index = 0
 		while (scope?.isActive == true) {
 			if (index >= queue.size) {
-				queue = NasaImageSource.fetch(gallery)
+				queue = ScreensaverImages.fetch(gallery)
 				index = 0
 				if (queue.isEmpty()) {
 					status.text = context.getString(R.string.screensaver_offline)
@@ -107,6 +107,7 @@ class SpaceSlideshowView(context: Context) : FrameLayout(context) {
 	private suspend fun load(url: String): Drawable? {
 		val request = ImageRequest.Builder(context)
 			.data(url)
+			.setHeader("User-Agent", CommonsImageSource.USER_AGENT)
 			.size(1920, 1080)
 			.allowHardware(false)
 			.build()
@@ -120,7 +121,11 @@ class SpaceSlideshowView(context: Context) : FrameLayout(context) {
 	}
 
 	private fun prefetch(url: String) {
-		context.imageLoader.enqueue(ImageRequest.Builder(context).data(url).size(1920, 1080).build())
+		context.imageLoader.enqueue(ImageRequest.Builder(context)
+			.data(url)
+			.setHeader("User-Agent", CommonsImageSource.USER_AGENT)
+			.size(1920, 1080)
+			.build())
 	}
 
 	private fun show(drawable: Drawable, image: SpaceImage, intervalMs: Long) {

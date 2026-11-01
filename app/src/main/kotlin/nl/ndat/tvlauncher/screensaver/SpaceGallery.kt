@@ -11,8 +11,15 @@ import nl.ndat.tvlauncher.R
  */
 data class NasaSearch(val query: String, val center: String? = null)
 
-/** Image galleries for the screensaver, each one a set of NASA Image Library searches. */
-enum class SpaceGallery(@StringRes val label: Int, val searches: List<NasaSearch>) {
+/**
+ * Image galleries for the screensaver: NASA Image Library searches and/or Wikimedia Commons
+ * categories ([commons], searched with their subcategories).
+ */
+enum class SpaceGallery(
+	@StringRes val label: Int,
+	val searches: List<NasaSearch>,
+	val commons: List<String> = emptyList(),
+) {
 	HUBBLE(
 		R.string.gallery_hubble, listOf(
 			NasaSearch("hubble nebula", "GSFC"),
@@ -53,11 +60,22 @@ enum class SpaceGallery(@StringRes val label: Int, val searches: List<NasaSearch
 			NasaSearch("aurora from space"),
 		)
 	),
+
+	// Street-level night photos of the city, from Wikimedia Commons
+	NEW_YORK(
+		R.string.gallery_new_york, emptyList(), listOf(
+			"Night in New York City",
+			"New York City night skylines",
+		)
+	),
 	ALL(R.string.gallery_all, emptyList());
 
 	/** Searches to run for this gallery ("All" mixes every other gallery). */
 	val allSearches: List<NasaSearch>
 		get() = if (this == ALL) entries.filter { it != ALL }.flatMap { it.searches } else searches
+
+	val allCommonsCategories: List<String>
+		get() = if (this == ALL) entries.filter { it != ALL }.flatMap { it.commons } else commons
 }
 
 /** Screensaver preferences (gallery choice, delay between images). */

@@ -34,5 +34,9 @@
 	<string name="gallery_apollo">Apollo</string>
 	<string name="gallery_mars">Mars</string>
 	<string name="gallery_earth">La Terre vue de l\'espace</string>
+	<string name="gallery_new_york">New York la nuit</string>
 	<string name="gallery_all">Toutes les galeries</string>
+	<string name="ghb_beep">Bip du détecteur au changement d\'onglet</string>
+	<string name="ghb_beep_on">Bip du détecteur activé</string>
+	<string name="ghb_beep_off">Bip du détecteur coupé</string>
 </resources>
