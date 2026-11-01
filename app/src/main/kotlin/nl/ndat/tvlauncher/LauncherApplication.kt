@@ -5,6 +5,7 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.util.DebugLogger
 import nl.ndat.tvlauncher.cast.CastReceiverService
+import nl.ndat.tvlauncher.service.HomeOverride
 import nl.ndat.tvlauncher.data.DatabaseContainer
 import nl.ndat.tvlauncher.data.repository.AppRepository
 import nl.ndat.tvlauncher.data.repository.ChannelRepository
@@ -66,6 +67,10 @@ class LauncherApplication : Application(), ImageLoaderFactory {
 
 		// Réception de l'écran du PC : démarre avec le launcher (y compris au démarrage de la TV) si activée
 		CastReceiverService.sync(this)
+
+		// Démarrage de la TV : le processus est lancé par BOOT_COMPLETED. Si Fire OS a coupé le service
+		// « Accueil TV Launcher », le rallumer ; il ouvrira alors le launcher par-dessus l'accueil Amazon.
+		HomeOverride.restoreServiceIfNeeded(this)
 	}
 
 	override fun newImageLoader() = ImageLoader.Builder(this)

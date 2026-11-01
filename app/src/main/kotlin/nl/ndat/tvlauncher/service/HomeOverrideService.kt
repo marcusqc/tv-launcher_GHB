@@ -1,9 +1,11 @@
 package nl.ndat.tvlauncher.service
 
+import android.Manifest
 import android.accessibilityservice.AccessibilityService
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -29,6 +31,17 @@ class HomeOverrideService : AccessibilityService() {
 		super.onServiceConnected()
 		Timber.i("Home override service connected")
 		HomeOverride.stateVersion.intValue++
+
+		// TV startup: the stock home is often already on screen before this service connects,
+		// so no "window changed" event will come. Open the launcher once, right after startup.
+		if (SystemClock.elapsedRealtime() < BOOT_WINDOW_MS) {
+			handler.postDelayed({
+				if (HomeOverride.isEnabled(this)) {
+					Timber.i("TV just started, opening launcher")
+					openLauncher(force = true)
+				}
+			}, BOOT_OPEN_DELAY_MS)
+		}
 	}
 
 	override fun onUnbind(intent: Intent?): Boolean {
@@ -89,6 +102,10 @@ class HomeOverrideService : AccessibilityService() {
 	private companion object {
 		const val LAUNCH_DEBOUNCE_MS = 750L
 		const val HOME_KEY_DELAY_MS = 250L
+
+		// Startup: only when the service connects in the first minutes after the TV starts
+		const val BOOT_WINDOW_MS = 3 * 60_000L
+		const val BOOT_OPEN_DELAY_MS = 2_000L
 	}
 }
 
@@ -112,6 +129,32 @@ object HomeOverride {
 	// Prefix match so variants like HomeActivity_vNext are covered
 	fun isStockHome(packageName: String, className: String): Boolean =
 		stockHomes[packageName]?.any { className.startsWith(it) } == true
+
+	/**
+	 * Turns the accessibility service back on when the setting is enabled but the service is off
+	 * (Fire OS can drop it, e.g. after a restart). Needs WRITE_SECURE_SETTINGS, granted once with
+	 * adb shell pm grant nl.ndat.tvlauncher android.permission.WRITE_SECURE_SETTINGS
+	 */
+	fun restoreServiceIfNeeded(context: Context): Boolean {
+		if (!isEnabled(context)) return false
+		if (isServiceEnabled(context)) return true
+		if (context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) return false
+
+		try {
+			val resolver = context.contentResolver
+			val component = ComponentName(context, HomeOverrideService::class.java).flattenToString()
+			val current = Settings.Secure.getString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
+			val services = current.split(':').filter { it.isNotBlank() } + component
+			Settings.Secure.putString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, services.joinToString(":"))
+			Settings.Secure.putInt(resolver, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
+			Timber.i("Home override service turned back on")
+			stateVersion.intValue++
+			return true
+		} catch (error: Exception) {
+			Timber.e(error, "Unable to turn the home override service back on")
+			return false
+		}
+	}
 
 	private var pausedUntil = 0L
 

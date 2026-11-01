@@ -26,9 +26,14 @@ fun ToolbarHomeOverrideButton() = Box {
 	IconButton(
 		onClick = {
 			when {
-				// Service is off: send the user to the accessibility settings to turn it on
+				// Service is off: turn it on directly when allowed (WRITE_SECURE_SETTINGS),
+				// otherwise send the user to the accessibility settings
 				!HomeOverride.isServiceEnabled(context) -> {
 					HomeOverride.setEnabled(context, true)
+					if (HomeOverride.restoreServiceIfNeeded(context)) {
+						Toast.makeText(context, R.string.home_override_on, Toast.LENGTH_SHORT).show()
+						return@IconButton
+					}
 					try {
 						context.startActivity(
 							Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
