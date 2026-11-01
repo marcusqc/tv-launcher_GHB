@@ -39,4 +39,16 @@
 	<string name="ghb_beep">Bip du détecteur au changement d\'onglet</string>
 	<string name="ghb_beep_on">Bip du détecteur activé</string>
 	<string name="ghb_beep_off">Bip du détecteur coupé</string>
+
+	<!-- Réception de l'écran du PC -->
+	<string name="cast_receiver">Réception de l\'écran du PC</string>
+	<string name="cast_notification">En attente du PC sur les ports 5000 / 5001</string>
+	<string name="cast_on">Réception de l\'écran du PC activée (%1$s)</string>
+	<string name="cast_off">Réception de l\'écran du PC désactivée</string>
+	<string name="cast_live">● EN DIRECT</string>
+	<string name="cast_audio_on">Audio : PCM 48 kHz stéréo ●</string>
+	<string name="cast_audio_off">Audio : non connecté</string>
+	<string name="cast_dropped">Images jetées : %1$d</string>
+	<string name="cast_back_hint">Appuyez 2 fois sur Retour pour déconnecter</string>
+	<string name="cast_back_again">Appuyez encore sur Retour pour couper le PC</string>
 </resources>

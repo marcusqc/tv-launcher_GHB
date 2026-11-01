@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.tvprovider.media.tv.TvContractCompat
 import kotlinx.coroutines.launch
+import nl.ndat.tvlauncher.cast.CastReceiverService
 import nl.ndat.tvlauncher.data.repository.AppRepository
 import nl.ndat.tvlauncher.data.repository.ChannelRepository
 import nl.ndat.tvlauncher.data.repository.InputRepository
@@ -70,6 +71,9 @@ class LauncherActivity : ComponentActivity() {
 
 		// Refresh the home override button after returning from the accessibility settings
 		HomeOverride.stateVersion.intValue++
+
+		// Relance la réception de l'écran du PC si le système l'a arrêtée
+		CastReceiverService.sync(this)
 
 		// Request missing permissions
 		val missingPermissions = PERMISSIONS

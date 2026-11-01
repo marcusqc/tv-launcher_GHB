@@ -4,6 +4,7 @@ import android.app.Application
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.util.DebugLogger
+import nl.ndat.tvlauncher.cast.CastReceiverService
 import nl.ndat.tvlauncher.data.DatabaseContainer
 import nl.ndat.tvlauncher.data.repository.AppRepository
 import nl.ndat.tvlauncher.data.repository.ChannelRepository
@@ -62,6 +63,9 @@ class LauncherApplication : Application(), ImageLoaderFactory {
 
 			modules(launcherModule, databaseModule)
 		}
+
+		// Réception de l'écran du PC : démarre avec le launcher (y compris au démarrage de la TV) si activée
+		CastReceiverService.sync(this)
 	}
 
 	override fun newImageLoader() = ImageLoader.Builder(this)

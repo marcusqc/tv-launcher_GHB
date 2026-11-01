@@ -12,6 +12,14 @@
 	<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 	<uses-permission android:name="android.permission.READ_TV_LISTINGS" />
 
+	<!-- Réception de l'écran du PC (vidéo TCP 5000, son TCP 5001, recherche UDP 5002) -->
+	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+	<uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+	<uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+	<uses-permission android:name="android.permission.WAKE_LOCK" />
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
 	<uses-feature
 		android:name="android.software.leanback"
 		android:required="false" />
@@ -82,6 +90,22 @@
 				android:name="android.service.dream"
 				android:resource="@xml/space_dream" />
 		</service>
+
+		<!-- Réception de l'écran du PC : à l'écoute en arrière-plan, écran vidéo ouvert à la connexion -->
+		<service
+			android:name=".cast.CastReceiverService"
+			android:exported="false"
+			android:foregroundServiceType="mediaPlayback" />
+
+		<activity
+			android:name=".cast.CastActivity"
+			android:configChanges="keyboard|keyboardHidden|navigation|screenSize|orientation"
+			android:excludeFromRecents="true"
+			android:exported="false"
+			android:launchMode="singleTask"
+			android:screenOrientation="landscape"
+			android:taskAffinity=".cast"
+			android:theme="@style/Theme.TVLauncher" />
 
 		<activity
 			android:name=".screensaver.ScreensaverPreviewActivity"

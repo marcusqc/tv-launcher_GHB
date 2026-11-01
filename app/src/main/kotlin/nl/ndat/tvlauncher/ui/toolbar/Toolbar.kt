@@ -35,6 +35,7 @@ fun Toolbar(
 		)
 		Spacer(modifier = Modifier.weight(1f))
 		ToolbarInputsButton()
+		ToolbarCastButton()
 		ToolbarScreensaverButton()
 		ToolbarHomeOverrideButton()
 		ToolbarSettingsButton()
