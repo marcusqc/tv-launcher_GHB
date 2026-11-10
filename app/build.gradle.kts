@@ -25,8 +25,8 @@ android {
 		targetSdk = libs.versions.android.targetSdk.get().toInt()
 
 		applicationId = "nl.ndat.tvlauncher"
-		versionCode = 1_03_07
-		versionName = "3.7_cld"
+		versionCode = 1_03_08
+		versionName = "3.8_cld"
 
 		// TMDB key for the home suggestions, from local.properties (tmdb.apiKey=...). Empty disables them.
 		buildConfigField("String", "TMDB_API_KEY", "\"$tmdbApiKey\"")
