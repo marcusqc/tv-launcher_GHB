@@ -32,6 +32,17 @@ android {
 		buildConfigField("String", "TMDB_API_KEY", "\"$tmdbApiKey\"")
 	}
 
+	buildTypes {
+		release {
+			// Smaller and faster than debug: code shrunk by R8 and compiled ahead of time by Android
+			isMinifyEnabled = true
+			isShrinkResources = true
+			proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+			// Same key as debug: installs over the current version without losing favorites and settings
+			signingConfig = signingConfigs.getByName("debug")
+		}
+	}
+
 	buildFeatures {
 		buildConfig = true
 		compose = true
