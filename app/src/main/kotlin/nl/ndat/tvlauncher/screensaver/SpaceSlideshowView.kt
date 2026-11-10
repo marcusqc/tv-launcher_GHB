@@ -12,6 +12,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import coil.imageLoader
+import coil.request.CachePolicy
 import coil.request.ErrorResult
 import coil.request.ImageRequest
 import coil.request.SuccessResult
@@ -72,7 +73,11 @@ class SpaceSlideshowView(context: Context) : FrameLayout(context) {
 		scope?.cancel()
 		scope = null
 		job = null
-		images.forEach { it.animate().cancel() }
+		images.forEach {
+			it.animate().cancel()
+			// Let the full screen photos go once the screensaver ends
+			it.setImageDrawable(null)
+		}
 	}
 
 	private suspend fun run() {
@@ -109,6 +114,8 @@ class SpaceSlideshowView(context: Context) : FrameLayout(context) {
 			.data(url)
 			.setHeader("User-Agent", CommonsImageSource.USER_AGENT)
 			.size(1920, 1080)
+			// Full screen photos: keep them on disk, not in RAM
+			.memoryCachePolicy(CachePolicy.DISABLED)
 			.allowHardware(false)
 			.build()
 		return when (val result = context.imageLoader.execute(request)) {
@@ -125,6 +132,8 @@ class SpaceSlideshowView(context: Context) : FrameLayout(context) {
 			.data(url)
 			.setHeader("User-Agent", CommonsImageSource.USER_AGENT)
 			.size(1920, 1080)
+			// Full screen photos: keep them on disk, not in RAM
+			.memoryCachePolicy(CachePolicy.DISABLED)
 			.build())
 	}
 

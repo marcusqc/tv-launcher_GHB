@@ -3,6 +3,8 @@ package nl.ndat.tvlauncher
 import android.app.Application
 import coil.ImageLoader
 import coil.ImageLoaderFactory
+import coil.imageLoader
+import coil.memory.MemoryCache
 import coil.util.DebugLogger
 import nl.ndat.tvlauncher.cast.CastReceiverService
 import nl.ndat.tvlauncher.service.HomeOverride
@@ -74,6 +76,19 @@ class LauncherApplication : Application(), ImageLoaderFactory {
 	}
 
 	override fun newImageLoader() = ImageLoader.Builder(this)
-		.logger(DebugLogger())
+		.memoryCache { MemoryCache.Builder(this).maxSizeBytes(IMAGE_MEMORY_CACHE_BYTES).build() }
+		// Only used for images without transparency
+		.allowRgb565(true)
+		.apply { if (BuildConfig.DEBUG) logger(DebugLogger()) }
 		.build()
+
+	override fun onTrimMemory(level: Int) {
+		super.onTrimMemory(level)
+		// Launcher hidden: posters reload quickly from the disk cache
+		if (level >= TRIM_MEMORY_UI_HIDDEN) imageLoader.memoryCache?.clear()
+	}
+
+	private companion object {
+		const val IMAGE_MEMORY_CACHE_BYTES = 12 * 1024 * 1024
+	}
 }

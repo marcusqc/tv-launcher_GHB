@@ -1,6 +1,7 @@
 package nl.ndat.tvlauncher
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.SystemClock
@@ -43,6 +44,21 @@ class LauncherActivity : ComponentActivity() {
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
+
+		// Opened from the app tile (normal task): send it to the "home" instance instead of
+		// keeping a second full launcher in memory
+		if (!intent.hasCategory(Intent.CATEGORY_HOME)) {
+			startActivity(
+				Intent(this, LauncherActivity::class.java)
+					.setAction(Intent.ACTION_MAIN)
+					.addCategory(Intent.CATEGORY_HOME)
+					.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+			)
+			finish()
+			@Suppress("DEPRECATION")
+			overridePendingTransition(0, 0)
+			return
+		}
 
 		// A home screen doesn't close on Back. Registered before the content so in-app navigation
 		// (e.g. going back from "All apps") still takes priority.
