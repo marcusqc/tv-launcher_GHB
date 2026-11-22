@@ -51,6 +51,7 @@
 	<string name="cast_audio_on">Audio: PCM 48 kHz stereo ●</string>
 	<string name="cast_audio_off">Audio: not connected</string>
 	<string name="cast_dropped">Dropped frames: %1$d</string>
+	<string name="cast_smoothing">Smoothing delay: %1$d ms</string>
 	<string name="cast_back_hint">Press Back twice to disconnect</string>
 	<string name="cast_back_again">Press Back again to disconnect the PC</string>
 </resources>

@@ -23,7 +23,8 @@ data class DecoderStats(
     val fps: Int = 0,
     val bitrateMbps: Float = 0f,
     val resolution: String = "-",
-    val droppedFrames: Int = 0
+    val droppedFrames: Int = 0,
+    val smoothingMs: Int = 0
 )
 
 class H264Decoder {
@@ -55,6 +56,7 @@ class H264Decoder {
     private var lastStatsTimestamp = System.currentTimeMillis()
 
     private val decoderScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    private val pacer = FramePacer()
 
     /**
      * Appelé à chaque création / modification / destruction de la SurfaceView.
@@ -114,6 +116,7 @@ class H264Decoder {
 
             mediaCodec = codec
             isConfigured = true
+            pacer.reset()
             drainJob = decoderScope.launch { drainOutputLoop(codec) }
             return true
         } catch (e: Exception) {
@@ -162,8 +165,16 @@ class H264Decoder {
                 val index = codec.dequeueOutputBuffer(info, OUTPUT_TIMEOUT_US)
                 when {
                     index >= 0 -> {
-                        codec.releaseOutputBuffer(index, true) // afficher tout de suite
-                        renderedFrames.incrementAndGet()
+                        // presentationTimeUs = heure d'arrivée de l'image (voir decodeFrame) :
+                        // on l'affiche à intervalle régulier plutôt qu'au rythme des à-coups du Wi-Fi
+                        val slot = pacer.schedule(info.presentationTimeUs * 1000L)
+                        if (slot < 0) {
+                            codec.releaseOutputBuffer(index, false) // trop de retard : image sautée
+                            droppedCount++
+                        } else {
+                            codec.releaseOutputBuffer(index, maxOf(slot, System.nanoTime()))
+                            renderedFrames.incrementAndGet()
+                        }
                     }
                     index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> readOutputSize(codec.outputFormat)
                 }
@@ -204,7 +215,8 @@ class H264Decoder {
                 fps = fps,
                 bitrateMbps = String.format(Locale.US, "%.2f", mbps).toFloat(),
                 resolution = if (width > 0) "${width}x${height}" else "-",
-                droppedFrames = droppedCount
+                droppedFrames = droppedCount,
+                smoothingMs = pacer.averageDelayMs.toInt()
             )
             byteCount = 0L
             lastStatsTimestamp = now

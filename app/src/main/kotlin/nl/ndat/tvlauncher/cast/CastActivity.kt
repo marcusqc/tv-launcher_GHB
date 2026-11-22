@@ -173,6 +173,7 @@ private fun CastScreen(showStats: Boolean, onHideStats: () -> Unit) {
 					fontSize = 13.sp,
 				)
 				Text(stringResource(R.string.cast_dropped, stats.droppedFrames), color = Color.LightGray, fontSize = 13.sp)
+				Text(stringResource(R.string.cast_smoothing, stats.smoothingMs), color = Color.LightGray, fontSize = 13.sp)
 				(state as? ConnectionState.Streaming)?.let {
 					Text("PC : ${it.clientAddress}", color = Color(0xFF38BDF8), fontSize = 13.sp)
 				}
