@@ -31,6 +31,8 @@
 		<intent>
 			<action android:name="android.intent.action.MAIN" />
 		</intent>
+		<!-- Browser used by web shortcuts -->
+		<package android:name="com.brave.browser" />
 	</queries>
 
 	<application

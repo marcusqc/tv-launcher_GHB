@@ -38,9 +38,6 @@
 	<string name="gallery_earth">Earth from space</string>
 	<string name="gallery_new_york">New York at night</string>
 	<string name="gallery_all">All galleries</string>
-	<string name="ghb_beep">Ghost detector beep on tab change</string>
-	<string name="ghb_beep_on">Detector beep on</string>
-	<string name="ghb_beep_off">Detector beep off</string>
 
 	<!-- PC screen receiver -->
 	<string name="cast_receiver">PC screen receiver</string>

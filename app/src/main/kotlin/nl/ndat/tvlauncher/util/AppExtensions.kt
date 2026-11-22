@@ -7,8 +7,18 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.drawable.toBitmap
 import nl.ndat.tvlauncher.data.sqldelight.App
+import nl.ndat.tvlauncher.data.web.WebShortcuts
 
 fun App.createDrawable(context: Context): Drawable {
+	if (WebShortcuts.isWebApp(this)) {
+		val density = context.resources.displayMetrics.density
+		return WebShortcuts.createBanner(
+			context, this,
+			(MAX_IMAGE_WIDTH_DP * density).toInt(),
+			(MAX_IMAGE_HEIGHT_DP * density).toInt(),
+		)
+	}
+
 	val packageManager = context.packageManager
 	val intent = Intent.parseUri(launchIntentUriLeanback ?: launchIntentUriDefault, 0)
 

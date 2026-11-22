@@ -6,7 +6,6 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Tab
@@ -14,7 +13,6 @@ import androidx.tv.material3.TabRow
 import androidx.tv.material3.Text
 import nl.ndat.tvlauncher.R
 import nl.ndat.tvlauncher.data.Destinations
-import nl.ndat.tvlauncher.ui.theme.DetectorBeep
 import nl.ndat.tvlauncher.util.composition.LocalBackStack
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -22,7 +20,6 @@ import nl.ndat.tvlauncher.util.composition.LocalBackStack
 fun ToolbarTabs(
 	modifier: Modifier,
 ) {
-	val context = LocalContext.current
 	val backStack = LocalBackStack.current
 	val currentDestination = backStack.lastOrNull()
 	val tabs = mapOf(
@@ -43,7 +40,6 @@ fun ToolbarTabs(
 						if (currentDestination != Destinations.Home) backStack.removeLastOrNull()
 
 						backStack.add(destination)
-						DetectorBeep.playIfEnabled(context)
 					},
 					modifier = Modifier.padding(16.dp, 8.dp)
 				) {

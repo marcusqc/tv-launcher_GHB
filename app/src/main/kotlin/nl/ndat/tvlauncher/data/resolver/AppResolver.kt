@@ -7,6 +7,7 @@ import android.content.pm.PackageManager.ResolveInfoFlags
 import android.content.pm.ResolveInfo
 import android.os.Build
 import nl.ndat.tvlauncher.data.sqldelight.App
+import nl.ndat.tvlauncher.data.web.WebShortcuts
 
 class AppResolver {
 	companion object {
@@ -44,7 +45,7 @@ class AppResolver {
 			}
 			.flatten()
 			.distinctBy { it.activityInfo.packageName }
-			.map { it.toApp(packageManager) }
+			.map { it.toApp(packageManager) } + WebShortcuts.toApps(context)
 	}
 
 	private fun PackageManager.queryIntentActivities(intent: Intent) = when {
