@@ -1,6 +1,8 @@
 package nl.ndat.tvlauncher
 
 import android.app.Application
+import android.os.Handler
+import android.os.Looper
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.imageLoader
@@ -73,6 +75,10 @@ class LauncherApplication : Application(), ImageLoaderFactory {
 		// Démarrage de la TV : le processus est lancé par BOOT_COMPLETED. Si Fire OS a coupé le service
 		// « Accueil TV Launcher », le rallumer ; il ouvrira alors le launcher par-dessus l'accueil Amazon.
 		HomeOverride.restoreServiceIfNeeded(this)
+
+		// If the service is listed but the system never binds it (dead binding after a busy startup),
+		// check again once the normal binding should have happened
+		Handler(Looper.getMainLooper()).postDelayed({ HomeOverride.restoreServiceIfNeeded(this) }, 20_000L)
 	}
 
 	override fun newImageLoader() = ImageLoader.Builder(this)

@@ -46,8 +46,11 @@ class LauncherActivity : ComponentActivity() {
 		super.onCreate(savedInstanceState)
 
 		// Opened from the app tile (normal task): send it to the "home" instance instead of
-		// keeping a second full launcher in memory
-		if (!intent.hasCategory(Intent.CATEGORY_HOME)) {
+		// keeping a second full launcher in memory. Only when that instance already exists:
+		// on Fire OS, a HOME start from here with no home instance (e.g. after a TV restart)
+		// brings back the Amazon home instead, so the launcher never shows.
+		val isHome = intent.hasCategory(Intent.CATEGORY_HOME)
+		if (!isHome && homeInstances > 0) {
 			startActivity(
 				Intent(this, LauncherActivity::class.java)
 					.setAction(Intent.ACTION_MAIN)
@@ -58,6 +61,11 @@ class LauncherActivity : ComponentActivity() {
 			@Suppress("DEPRECATION")
 			overridePendingTransition(0, 0)
 			return
+		}
+
+		if (isHome) {
+			homeInstances++
+			countedAsHome = true
 		}
 
 		// A home screen doesn't close on Back. Registered before the content so in-app navigation
@@ -85,6 +93,9 @@ class LauncherActivity : ComponentActivity() {
 	override fun onResume() {
 		super.onResume()
 
+		// Service listed but dead (killed during TV startup): make the system bind it again
+		HomeOverride.restoreServiceIfNeeded(this)
+
 		// Refresh the home override button after returning from the accessibility settings
 		HomeOverride.stateVersion.intValue++
 
@@ -96,6 +107,18 @@ class LauncherActivity : ComponentActivity() {
 			.filter { permission -> checkCallingOrSelfPermission(permission) != PackageManager.PERMISSION_GRANTED }
 			.toTypedArray()
 		if (missingPermissions.isNotEmpty()) permissionsLauncher.launch(missingPermissions)
+	}
+
+	override fun onDestroy() {
+		if (countedAsHome) homeInstances--
+		super.onDestroy()
+	}
+
+	private var countedAsHome = false
+
+	private companion object {
+		// Live "home" instances of this activity (main thread only)
+		var homeInstances = 0
 	}
 
 	private fun validateDefaultLauncher() {

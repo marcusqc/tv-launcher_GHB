@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.KeyEvent
@@ -30,6 +31,7 @@ class HomeOverrideService : AccessibilityService() {
 	override fun onServiceConnected() {
 		super.onServiceConnected()
 		Timber.i("Home override service connected")
+		HomeOverride.connected = true
 		HomeOverride.stateVersion.intValue++
 
 		// TV startup: the stock home is often already on screen before this service connects,
@@ -45,6 +47,7 @@ class HomeOverrideService : AccessibilityService() {
 	}
 
 	override fun onUnbind(intent: Intent?): Boolean {
+		HomeOverride.connected = false
 		HomeOverride.stateVersion.intValue++
 		return super.onUnbind(intent)
 	}
@@ -130,21 +133,39 @@ object HomeOverride {
 	fun isStockHome(packageName: String, className: String): Boolean =
 		stockHomes[packageName]?.any { className.startsWith(it) } == true
 
+	/** True while the system is bound to the service in this process. */
+	@Volatile
+	var connected = false
+
 	/**
 	 * Turns the accessibility service back on when the setting is enabled but the service is off
 	 * (Fire OS can drop it, e.g. after a restart). Needs WRITE_SECURE_SETTINGS, granted once with
 	 * adb shell pm grant nl.ndat.tvlauncher android.permission.WRITE_SECURE_SETTINGS
+	 *
+	 * Also handles a service that is listed as enabled but never connects: when the process is
+	 * killed while the TV starts (heavy load), Fire OS can keep a dead binding and never rebind.
+	 * Removing the service from the list and adding it back makes the system bind it again.
 	 */
 	fun restoreServiceIfNeeded(context: Context): Boolean {
 		if (!isEnabled(context)) return false
-		if (isServiceEnabled(context)) return true
-		if (context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) return false
+		val listed = isServiceEnabled(context)
+		if (listed && (connected || !bindLooksStuck())) return true
+		if (context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) return listed
 
 		try {
 			val resolver = context.contentResolver
-			val component = ComponentName(context, HomeOverrideService::class.java).flattenToString()
+			val component = ComponentName(context, HomeOverrideService::class.java)
 			val current = Settings.Secure.getString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
-			val services = current.split(':').filter { it.isNotBlank() } + component
+			val others = current.split(':').filter { it.isNotBlank() && ComponentName.unflattenFromString(it) != component }
+			if (listed) {
+				// Give the new binding time to connect before trying again
+				val now = SystemClock.elapsedRealtime()
+				if (now - lastRebind < BIND_GRACE_MS) return true
+				lastRebind = now
+				Timber.i("Home override service stuck, rebinding")
+				Settings.Secure.putString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, others.joinToString(":"))
+			}
+			val services = others + component.flattenToString()
 			Settings.Secure.putString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, services.joinToString(":"))
 			Settings.Secure.putInt(resolver, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
 			Timber.i("Home override service turned back on")
@@ -155,6 +176,14 @@ object HomeOverride {
 			return false
 		}
 	}
+
+	// The system binds the service within a few seconds of the process starting; after that,
+	// listed but not connected means the binding is dead
+	private fun bindLooksStuck(): Boolean =
+		SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime() > BIND_GRACE_MS
+
+	private const val BIND_GRACE_MS = 15_000L
+	private var lastRebind = 0L
 
 	private var pausedUntil = 0L
 
@@ -186,5 +215,5 @@ object HomeOverride {
 	}
 
 	/** The override is doing its job: service turned on and setting enabled. */
-	fun isActive(context: Context): Boolean = isServiceEnabled(context) && isEnabled(context)
+	fun isActive(context: Context): Boolean = isServiceEnabled(context) && connected && isEnabled(context)
 }
