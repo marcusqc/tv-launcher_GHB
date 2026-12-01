@@ -21,6 +21,7 @@ import nl.ndat.tvlauncher.data.repository.ChannelRepository
 import nl.ndat.tvlauncher.data.repository.InputRepository
 import nl.ndat.tvlauncher.data.suggestion.SuggestionRepository
 import nl.ndat.tvlauncher.service.HomeOverride
+import nl.ndat.tvlauncher.service.PrivateDnsGuard
 import nl.ndat.tvlauncher.ui.AppBase
 import nl.ndat.tvlauncher.util.DefaultLauncherHelper
 import org.koin.android.ext.android.inject
@@ -92,6 +93,8 @@ class LauncherActivity : ComponentActivity() {
 
 	override fun onResume() {
 		super.onResume()
+
+		PrivateDnsGuard.rememberTime(this)
 
 		// Service listed but dead (killed during TV startup): make the system bind it again
 		HomeOverride.restoreServiceIfNeeded(this)

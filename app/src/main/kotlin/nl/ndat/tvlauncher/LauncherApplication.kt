@@ -10,6 +10,7 @@ import coil.memory.MemoryCache
 import coil.util.DebugLogger
 import nl.ndat.tvlauncher.cast.CastReceiverService
 import nl.ndat.tvlauncher.service.HomeOverride
+import nl.ndat.tvlauncher.service.PrivateDnsGuard
 import nl.ndat.tvlauncher.data.DatabaseContainer
 import nl.ndat.tvlauncher.data.repository.AppRepository
 import nl.ndat.tvlauncher.data.repository.ChannelRepository
@@ -68,6 +69,9 @@ class LauncherApplication : Application(), ImageLoaderFactory {
 
 			modules(launcherModule, databaseModule)
 		}
+
+		// TV startup with a wrong clock: don't let the private DNS block the time sync
+		PrivateDnsGuard.start(this)
 
 		// Réception de l'écran du PC : démarre avec le launcher (y compris au démarrage de la TV) si activée
 		CastReceiverService.sync(this)
