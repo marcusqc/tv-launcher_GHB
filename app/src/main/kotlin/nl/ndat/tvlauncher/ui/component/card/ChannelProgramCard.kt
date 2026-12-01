@@ -1,6 +1,5 @@
 package nl.ndat.tvlauncher.ui.component.card
 
-import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +17,7 @@ import androidx.tv.material3.MaterialTheme
 import coil.compose.AsyncImage
 import nl.ndat.tvlauncher.ui.theme.GhostCard
 import nl.ndat.tvlauncher.data.sqldelight.ChannelProgram
+import nl.ndat.tvlauncher.util.launchSafely
 
 @Composable
 fun ChannelProgramCard(
@@ -35,7 +35,7 @@ fun ChannelProgramCard(
 		glow = GhostCard.glow(),
 		onClick = {
 			if (program.intentUri != null) {
-				context.startActivity(Intent.parseUri(program.intentUri, 0))
+				context.launchSafely(program.intentUri)
 			}
 		},
 	) {

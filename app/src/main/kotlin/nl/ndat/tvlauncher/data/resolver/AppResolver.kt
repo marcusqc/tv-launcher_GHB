@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.content.pm.PackageManager.ResolveInfoFlags
 import android.content.pm.ResolveInfo
 import android.os.Build
+import nl.ndat.tvlauncher.BuildConfig
 import nl.ndat.tvlauncher.data.sqldelight.App
 import nl.ndat.tvlauncher.data.web.WebShortcuts
 
@@ -32,7 +33,7 @@ class AppResolver {
 			.flatten()
 			.distinctBy { it.activityInfo.packageName }
 			.map { it.toApp(packageManager) }
-			.firstOrNull()
+			.firstOrNull { it.isLaunchable }
 	}
 
 	fun getApplications(context: Context): List<App> {
@@ -45,7 +46,8 @@ class AppResolver {
 			}
 			.flatten()
 			.distinctBy { it.activityInfo.packageName }
-			.map { it.toApp(packageManager) } + WebShortcuts.toApps(context)
+			.map { it.toApp(packageManager) }
+			.filter { it.isLaunchable } + WebShortcuts.toApps(context)
 	}
 
 	private fun PackageManager.queryIntentActivities(intent: Intent) = when {
@@ -56,14 +58,27 @@ class AppResolver {
 			queryIntentActivities(intent, 0)
 	}
 
+	private val App.isLaunchable get() = launchIntentUriDefault != null || launchIntentUriLeanback != null
+
+	// Some Amazon screens (e.g. the profile picker) need a permission this launcher can't have
+	private fun PackageManager.canLaunch(intent: Intent): Boolean {
+		val activity = resolveActivity(intent, 0)?.activityInfo ?: return false
+		if (activity.packageName == BuildConfig.APPLICATION_ID) return true
+		val permission = activity.permission
+		return activity.exported && (permission.isNullOrEmpty() ||
+			checkPermission(permission, BuildConfig.APPLICATION_ID) == PackageManager.PERMISSION_GRANTED)
+	}
+
 	private fun ResolveInfo.toApp(packageManager: PackageManager) = App(
 		id = "$APP_ID_PREFIX${activityInfo.packageName}",
 
 		displayName = activityInfo.loadLabel(packageManager).toString(),
 		packageName = activityInfo.packageName,
 
-		launchIntentUriDefault = packageManager.getLaunchIntentForPackage(activityInfo.packageName)?.toUri(0),
-		launchIntentUriLeanback = packageManager.getLeanbackLaunchIntentForPackage(activityInfo.packageName)?.toUri(0),
+		launchIntentUriDefault = packageManager.getLaunchIntentForPackage(activityInfo.packageName)
+			?.takeIf { packageManager.canLaunch(it) }?.toUri(0),
+		launchIntentUriLeanback = packageManager.getLeanbackLaunchIntentForPackage(activityInfo.packageName)
+			?.takeIf { packageManager.canLaunch(it) }?.toUri(0),
 
 		favoriteOrder = null,
 	)

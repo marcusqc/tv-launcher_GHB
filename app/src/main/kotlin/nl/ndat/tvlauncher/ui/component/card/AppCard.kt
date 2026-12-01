@@ -1,6 +1,5 @@
 package nl.ndat.tvlauncher.ui.component.card
 
-import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -32,6 +31,7 @@ import nl.ndat.tvlauncher.ui.theme.GhostCard
 import nl.ndat.tvlauncher.data.sqldelight.App
 import nl.ndat.tvlauncher.ui.component.PopupContainer
 import nl.ndat.tvlauncher.util.createDrawable
+import nl.ndat.tvlauncher.util.launchSafely
 import nl.ndat.tvlauncher.util.modifier.ifElse
 
 @Composable
@@ -88,7 +88,7 @@ fun AppCard(
 						glow = GhostCard.glow(),
 						onClick = {
 							if (launchIntentUri != null) {
-								context.startActivity(Intent.parseUri(launchIntentUri, 0))
+								context.launchSafely(launchIntentUri)
 							}
 						},
 						onLongClick = {

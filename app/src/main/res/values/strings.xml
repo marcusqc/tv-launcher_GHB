@@ -51,4 +51,5 @@
 	<string name="cast_smoothing">Smoothing delay: %1$d ms</string>
 	<string name="cast_back_hint">Press Back twice to disconnect</string>
 	<string name="cast_back_again">Press Back again to disconnect the PC</string>
+	<string name="launch_failed">Unable to open this</string>
 </resources>

@@ -49,4 +49,5 @@
 	<string name="cast_smoothing">Lissage : %1$d ms</string>
 	<string name="cast_back_hint">Appuyez 2 fois sur Retour pour déconnecter</string>
 	<string name="cast_back_again">Appuyez encore sur Retour pour couper le PC</string>
+	<string name="launch_failed">Impossible d\'ouvrir cet élément</string>
 </resources>

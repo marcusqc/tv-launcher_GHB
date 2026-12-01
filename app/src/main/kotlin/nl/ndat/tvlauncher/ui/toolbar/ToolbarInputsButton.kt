@@ -1,6 +1,6 @@
 package nl.ndat.tvlauncher.ui.toolbar
 
-import android.content.Intent
+import nl.ndat.tvlauncher.util.launchSafely
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -51,7 +51,7 @@ fun ToolbarInputsButton() {
 						headlineContent = { Text(input.displayName) },
 						onClick = {
 							if (input.switchIntentUri != null) {
-								context.startActivity(Intent.parseUri(input.switchIntentUri, 0))
+								context.launchSafely(input.switchIntentUri)
 							}
 
 							expand = false
