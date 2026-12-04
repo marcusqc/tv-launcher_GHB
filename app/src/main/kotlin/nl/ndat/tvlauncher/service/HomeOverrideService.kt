@@ -89,22 +89,44 @@ class HomeOverrideService : AccessibilityService() {
 		if (!force && now - lastLaunch < LAUNCH_DEBOUNCE_MS) return
 		lastLaunch = now
 
-		val intent = Intent(this, LauncherActivity::class.java)
-			.setAction(Intent.ACTION_MAIN)
-			.addCategory(Intent.CATEGORY_HOME)
-			.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+		val intent = launcherIntent()
 		try {
 			startActivity(intent)
 		} catch (error: Exception) {
 			Timber.e(error, "Unable to open launcher")
+			return
+		}
+
+		// A stock home that is still starting (e.g. killed for memory while an app ran) can come back
+		// on top right after, without a new window event: check that the launcher really showed up
+		handler.removeCallbacksAndMessages(VERIFY_TOKEN)
+		for (delay in VERIFY_DELAYS_MS) handler.postAtTime({ verifyLauncherShown(now) }, VERIFY_TOKEN, now + delay)
+	}
+
+	private fun verifyLauncherShown(openedAt: Long) {
+		if (HomeOverride.lastLauncherResume >= openedAt) return
+		if (!HomeOverride.isEnabled(this) || HomeOverride.isPaused()) return
+		Timber.i("Launcher didn't show up, opening it again")
+		lastLaunch = SystemClock.elapsedRealtime()
+		try {
+			startActivity(launcherIntent())
+		} catch (error: Exception) {
+			Timber.e(error, "Unable to open launcher")
 		}
 	}
+
+	private fun launcherIntent() = Intent(this, LauncherActivity::class.java)
+		.setAction(Intent.ACTION_MAIN)
+		.addCategory(Intent.CATEGORY_HOME)
+		.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
 
 	override fun onInterrupt() = Unit
 
 	private companion object {
 		const val LAUNCH_DEBOUNCE_MS = 750L
 		const val HOME_KEY_DELAY_MS = 250L
+		val VERIFY_DELAYS_MS = longArrayOf(1_500L, 3_000L)
+		val VERIFY_TOKEN = Any()
 
 		// Startup: only when the service connects in the first minutes after the TV starts
 		const val BOOT_WINDOW_MS = 3 * 60_000L
@@ -132,6 +154,10 @@ object HomeOverride {
 	// Prefix match so variants like HomeActivity_vNext are covered
 	fun isStockHome(packageName: String, className: String): Boolean =
 		stockHomes[packageName]?.any { className.startsWith(it) } == true
+
+	/** elapsedRealtime of the last time the launcher came to the front. */
+	@Volatile
+	var lastLauncherResume = 0L
 
 	/** True while the system is bound to the service in this process. */
 	@Volatile

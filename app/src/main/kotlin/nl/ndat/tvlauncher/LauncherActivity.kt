@@ -93,6 +93,7 @@ class LauncherActivity : ComponentActivity() {
 
 	override fun onResume() {
 		super.onResume()
+		HomeOverride.lastLauncherResume = SystemClock.elapsedRealtime()
 
 		PrivateDnsGuard.rememberTime(this)
 
