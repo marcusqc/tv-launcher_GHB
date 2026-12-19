@@ -98,15 +98,21 @@ class HomeOverrideService : AccessibilityService() {
 		}
 
 		// A stock home that is still starting (e.g. killed for memory while an app ran) can come back
-		// on top right after, without a new window event: check that the launcher really showed up
+		// on top right after, without a new window event: check that the launcher really showed up and stayed
 		handler.removeCallbacksAndMessages(VERIFY_TOKEN)
-		for (delay in VERIFY_DELAYS_MS) handler.postAtTime({ verifyLauncherShown(now) }, VERIFY_TOKEN, now + delay)
+		// Handler runs on uptime, which stops while the TV sleeps, unlike elapsedRealtime
+		val uptime = SystemClock.uptimeMillis()
+		for (delay in VERIFY_DELAYS_MS) handler.postAtTime({ verifyLauncherShown(now) }, VERIFY_TOKEN, uptime + delay)
 	}
 
 	private fun verifyLauncherShown(openedAt: Long) {
-		if (HomeOverride.lastLauncherResume >= openedAt) return
+		val resumed = HomeOverride.lastLauncherResume
+		val paused = HomeOverride.lastLauncherPause
+		if (HomeOverride.launcherInFront) return
+		// Left after being usable for a moment: the user opened something else
+		if (resumed >= openedAt && paused - resumed >= MIN_SHOWN_MS) return
 		if (!HomeOverride.isEnabled(this) || HomeOverride.isPaused()) return
-		Timber.i("Launcher didn't show up, opening it again")
+		Timber.i("Launcher didn't stay in front, opening it again")
 		lastLaunch = SystemClock.elapsedRealtime()
 		try {
 			startActivity(launcherIntent())
@@ -125,8 +131,11 @@ class HomeOverrideService : AccessibilityService() {
 	private companion object {
 		const val LAUNCH_DEBOUNCE_MS = 750L
 		const val HOME_KEY_DELAY_MS = 250L
-		val VERIFY_DELAYS_MS = longArrayOf(1_500L, 3_000L)
+		val VERIFY_DELAYS_MS = longArrayOf(1_500L, 3_000L, 6_000L)
 		val VERIFY_TOKEN = Any()
+
+		// Covered faster than this after showing up: it was the stock home, not the user
+		const val MIN_SHOWN_MS = 500L
 
 		// Startup: only when the service connects in the first minutes after the TV starts
 		const val BOOT_WINDOW_MS = 3 * 60_000L
@@ -155,9 +164,16 @@ object HomeOverride {
 	fun isStockHome(packageName: String, className: String): Boolean =
 		stockHomes[packageName]?.any { className.startsWith(it) } == true
 
+	@Volatile
+	var launcherInFront = false
+
 	/** elapsedRealtime of the last time the launcher came to the front. */
 	@Volatile
 	var lastLauncherResume = 0L
+
+	/** elapsedRealtime of the last time the launcher left the front. */
+	@Volatile
+	var lastLauncherPause = 0L
 
 	/** True while the system is bound to the service in this process. */
 	@Volatile

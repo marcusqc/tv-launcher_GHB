@@ -93,6 +93,7 @@ class LauncherActivity : ComponentActivity() {
 
 	override fun onResume() {
 		super.onResume()
+		HomeOverride.launcherInFront = true
 		HomeOverride.lastLauncherResume = SystemClock.elapsedRealtime()
 
 		PrivateDnsGuard.rememberTime(this)
@@ -111,6 +112,12 @@ class LauncherActivity : ComponentActivity() {
 			.filter { permission -> checkCallingOrSelfPermission(permission) != PackageManager.PERMISSION_GRANTED }
 			.toTypedArray()
 		if (missingPermissions.isNotEmpty()) permissionsLauncher.launch(missingPermissions)
+	}
+
+	override fun onPause() {
+		HomeOverride.launcherInFront = false
+		HomeOverride.lastLauncherPause = SystemClock.elapsedRealtime()
+		super.onPause()
 	}
 
 	override fun onDestroy() {
