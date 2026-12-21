@@ -17,6 +17,7 @@ import androidx.tv.material3.MaterialTheme
 import coil.compose.AsyncImage
 import nl.ndat.tvlauncher.ui.theme.GhostCard
 import nl.ndat.tvlauncher.data.sqldelight.ChannelProgram
+import nl.ndat.tvlauncher.data.resume.DestinationKind
 import nl.ndat.tvlauncher.util.launchSafely
 
 @Composable
@@ -35,7 +36,7 @@ fun ChannelProgramCard(
 		glow = GhostCard.glow(),
 		onClick = {
 			if (program.intentUri != null) {
-				context.launchSafely(program.intentUri)
+				context.launchSafely(program.intentUri, DestinationKind.PROGRAM, program.title)
 			}
 		},
 	) {

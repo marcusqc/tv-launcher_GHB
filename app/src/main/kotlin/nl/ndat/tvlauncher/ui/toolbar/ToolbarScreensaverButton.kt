@@ -151,7 +151,7 @@ private fun ScreensaverDialog(onDismiss: () -> Unit) = Dialog(
 
 // Focused rows stay dark with a green outline, so the green radio button remains visible
 @Composable
-private fun focusColors() = ListItemDefaults.colors(
+internal fun focusColors() = ListItemDefaults.colors(
 	focusedContainerColor = GhostColors.EctoDeep,
 	focusedContentColor = GhostColors.Ecto,
 	focusedSelectedContainerColor = GhostColors.EctoDeep,
@@ -159,13 +159,13 @@ private fun focusColors() = ListItemDefaults.colors(
 )
 
 @Composable
-private fun focusBorder() = ListItemDefaults.border(
+internal fun focusBorder() = ListItemDefaults.border(
 	focusedBorder = Border(BorderStroke(2.dp, GhostColors.Ecto)),
 	focusedSelectedBorder = Border(BorderStroke(2.dp, GhostColors.Ecto)),
 )
 
 @Composable
-private fun SectionTitle(text: String) = Text(
+internal fun SectionTitle(text: String) = Text(
 	text = text,
 	style = MaterialTheme.typography.titleMedium,
 	color = Color.White,

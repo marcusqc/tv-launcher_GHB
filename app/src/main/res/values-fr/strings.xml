@@ -50,4 +50,15 @@
 	<string name="cast_back_hint">Appuyez 2 fois sur Retour pour déconnecter</string>
 	<string name="cast_back_again">Appuyez encore sur Retour pour couper le PC</string>
 	<string name="launch_failed">Impossible d\'ouvrir cet élément</string>
+	<string name="resume_settings">Reprise automatique</string>
+	<string name="resume_wake">Au réveil de la TV</string>
+	<string name="resume_wake_on">Revenir à ce qui jouait</string>
+	<string name="resume_wake_off">Rester à l\'accueil</string>
+	<string name="resume_boot">Après un redémarrage ou une panne</string>
+	<string name="resume_boot_prompt">Me demander</string>
+	<string name="resume_boot_auto">Reprendre tout seul</string>
+	<string name="resume_boot_off">Rester à l\'accueil</string>
+	<string name="resume_prompt">Reprendre %1$s ?</string>
+	<string name="resume_prompt_yes">Reprendre</string>
+	<string name="resume_prompt_no">Rester à l\'accueil</string>
 </resources>

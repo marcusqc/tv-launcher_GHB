@@ -27,10 +27,11 @@ import androidx.tv.material3.Card
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
+import nl.ndat.tvlauncher.data.resume.DestinationKind
 import nl.ndat.tvlauncher.data.suggestion.Suggestion
 import nl.ndat.tvlauncher.data.suggestion.SuggestionRow
+import nl.ndat.tvlauncher.util.launchSafely
 import nl.ndat.tvlauncher.util.modifier.ifElse
-import timber.log.Timber
 
 @Composable
 fun SuggestionCardRow(
@@ -94,11 +95,8 @@ private fun SuggestionCard(
 		border = GhostCard.border(),
 		glow = GhostCard.glow(),
 		onClick = {
-			try {
-				context.startActivity(Intent(suggestion.intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-			} catch (error: Exception) {
-				Timber.w(error, "Unable to open ${suggestion.title}")
-			}
+			val intent = Intent(suggestion.intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+			context.launchSafely(intent, DestinationKind.PROGRAM, suggestion.title)
 		},
 	) {
 		Box(modifier = Modifier.fillMaxSize()) {

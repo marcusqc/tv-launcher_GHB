@@ -1,5 +1,6 @@
 package nl.ndat.tvlauncher.ui.toolbar
 
+import nl.ndat.tvlauncher.data.resume.DestinationKind
 import nl.ndat.tvlauncher.util.launchSafely
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
@@ -51,7 +52,7 @@ fun ToolbarInputsButton() {
 						headlineContent = { Text(input.displayName) },
 						onClick = {
 							if (input.switchIntentUri != null) {
-								context.launchSafely(input.switchIntentUri)
+								context.launchSafely(input.switchIntentUri, DestinationKind.INPUT, input.displayName)
 							}
 
 							expand = false

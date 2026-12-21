@@ -31,6 +31,7 @@ import nl.ndat.tvlauncher.ui.theme.GhostCard
 import nl.ndat.tvlauncher.data.sqldelight.App
 import nl.ndat.tvlauncher.ui.component.PopupContainer
 import nl.ndat.tvlauncher.util.createDrawable
+import nl.ndat.tvlauncher.data.resume.DestinationKind
 import nl.ndat.tvlauncher.util.launchSafely
 import nl.ndat.tvlauncher.util.modifier.ifElse
 
@@ -88,7 +89,7 @@ fun AppCard(
 						glow = GhostCard.glow(),
 						onClick = {
 							if (launchIntentUri != null) {
-								context.launchSafely(launchIntentUri)
+								context.launchSafely(launchIntentUri, DestinationKind.APP, app.displayName)
 							}
 						},
 						onLongClick = {

@@ -26,7 +26,8 @@ android {
 
 		applicationId = "nl.ndat.tvlauncher"
 		versionCode = 1_03_14
-		versionName = "3.9.5_cld"
+		// Same versionCode as 3.9.5 on purpose: either one can be installed over the other
+		versionName = "3.10-test3_cld"
 
 		// TMDB key for the home suggestions, from local.properties (tmdb.apiKey=...). Empty disables them.
 		buildConfigField("String", "TMDB_API_KEY", "\"$tmdbApiKey\"")

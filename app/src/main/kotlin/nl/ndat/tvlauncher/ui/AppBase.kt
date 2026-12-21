@@ -18,6 +18,7 @@ import nl.ndat.tvlauncher.ui.screen.launcher.LauncherScreen
 import nl.ndat.tvlauncher.ui.theme.GhostBackground
 import nl.ndat.tvlauncher.ui.theme.GhostColorScheme
 import nl.ndat.tvlauncher.ui.theme.GhostColors
+import nl.ndat.tvlauncher.ui.toolbar.ResumePrompt
 
 @Composable
 fun AppBase() {
@@ -35,6 +36,7 @@ fun AppBase() {
 			Box(modifier = Modifier.fillMaxSize().background(GhostBackground)) {
 				Surface(colors = SurfaceDefaults.colors(containerColor = Color.Transparent, contentColor = GhostColors.TextMain)) {
 					LauncherScreen()
+					ResumePrompt()
 				}
 			}
 		}

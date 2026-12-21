@@ -52,4 +52,15 @@
 	<string name="cast_back_hint">Press Back twice to disconnect</string>
 	<string name="cast_back_again">Press Back again to disconnect the PC</string>
 	<string name="launch_failed">Unable to open this</string>
+	<string name="resume_settings">Automatic resume</string>
+	<string name="resume_wake">When the TV wakes up</string>
+	<string name="resume_wake_on">Go back to what was on screen</string>
+	<string name="resume_wake_off">Stay on the home screen</string>
+	<string name="resume_boot">After a restart or power cut</string>
+	<string name="resume_boot_prompt">Ask me</string>
+	<string name="resume_boot_auto">Resume by itself</string>
+	<string name="resume_boot_off">Stay on the home screen</string>
+	<string name="resume_prompt">Resume %1$s?</string>
+	<string name="resume_prompt_yes">Resume</string>
+	<string name="resume_prompt_no">Stay on the home screen</string>
 </resources>

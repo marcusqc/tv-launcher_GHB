@@ -22,6 +22,7 @@ import nl.ndat.tvlauncher.data.repository.InputRepository
 import nl.ndat.tvlauncher.data.suggestion.SuggestionRepository
 import nl.ndat.tvlauncher.service.HomeOverride
 import nl.ndat.tvlauncher.service.PrivateDnsGuard
+import nl.ndat.tvlauncher.service.ResumeController
 import nl.ndat.tvlauncher.ui.AppBase
 import nl.ndat.tvlauncher.util.DefaultLauncherHelper
 import org.koin.android.ext.android.inject
@@ -95,6 +96,7 @@ class LauncherActivity : ComponentActivity() {
 		super.onResume()
 		HomeOverride.launcherInFront = true
 		HomeOverride.lastLauncherResume = SystemClock.elapsedRealtime()
+		ResumeController.onLauncherResumed(this)
 
 		PrivateDnsGuard.rememberTime(this)
 
@@ -142,6 +144,13 @@ class LauncherActivity : ComponentActivity() {
 			@Suppress("DEPRECATION")
 			if (intent != null) startActivityForResult(intent, 0)
 		}
+	}
+
+	// Using the launcher right after the TV wakes: don't take the user elsewhere
+	@SuppressLint("RestrictedApi")
+	override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+		if (event.action == KeyEvent.ACTION_DOWN) ResumeController.onUserAction(this)
+		return super.dispatchKeyEvent(event)
 	}
 
 	@SuppressLint("RestrictedApi")
