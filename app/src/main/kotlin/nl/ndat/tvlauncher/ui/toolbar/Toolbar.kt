@@ -34,6 +34,7 @@ fun Toolbar(
 				.focusRequester(focusRequester)
 		)
 		Spacer(modifier = Modifier.weight(1f))
+		ToolbarSearchButton()
 		ToolbarInputsButton()
 		ToolbarCastButton()
 		ToolbarResumeButton()

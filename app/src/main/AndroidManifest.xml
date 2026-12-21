@@ -31,6 +31,10 @@
 		<intent>
 			<action android:name="android.intent.action.MAIN" />
 		</intent>
+		<!-- Apps that can search their own catalog -->
+		<intent>
+			<action android:name="android.intent.action.SEARCH" />
+		</intent>
 		<!-- Browser used by web shortcuts -->
 		<package android:name="com.brave.browser" />
 	</queries>

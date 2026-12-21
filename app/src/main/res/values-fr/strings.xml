@@ -61,4 +61,16 @@
 	<string name="resume_prompt">Reprendre %1$s ?</string>
 	<string name="resume_prompt_yes">Reprendre</string>
 	<string name="resume_prompt_no">Rester à l\'accueil</string>
+	<string name="search">Recherche</string>
+	<string name="search_hint">Film, série ou chaîne…</string>
+	<string name="search_loading">Recherche…</string>
+	<string name="search_none">Rien trouvé dans tes apps.</string>
+	<string name="search_failed">Recherche impossible : vérifie la connexion Internet.</string>
+	<string name="search_titles">Films et séries</string>
+	<string name="search_channels">Chaînes Pluto TV en direct</string>
+	<string name="search_in_apps">Chercher « %1$s » dans</string>
+	<string name="search_not_in_apps">Pas dans tes apps</string>
+	<string name="search_series">Série</string>
+	<string name="search_movie">Film</string>
+	<string name="search_pluto_channel">Chaîne Pluto TV</string>
 </resources>

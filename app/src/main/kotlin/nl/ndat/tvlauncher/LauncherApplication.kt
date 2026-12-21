@@ -21,6 +21,7 @@ import nl.ndat.tvlauncher.data.resolver.ChannelResolver
 import nl.ndat.tvlauncher.data.resolver.InputResolver
 import nl.ndat.tvlauncher.data.suggestion.PlutoSource
 import nl.ndat.tvlauncher.data.suggestion.SuggestionRepository
+import nl.ndat.tvlauncher.data.search.SearchRepository
 import nl.ndat.tvlauncher.data.suggestion.TmdbSource
 import nl.ndat.tvlauncher.ui.tab.apps.AppsTabViewModel
 import nl.ndat.tvlauncher.ui.tab.home.HomeTabViewModel
@@ -48,6 +49,7 @@ private val launcherModule = module {
 	single { PlutoSource(get()) }
 	single { TmdbSource(get()) }
 	single { SuggestionRepository(get(), get()) }
+	single { SearchRepository(get(), get(), get()) }
 
 	viewModel { HomeTabViewModel(get(), get(), get()) }
 	viewModel { AppsTabViewModel(get()) }

@@ -15,7 +15,7 @@ import timber.log.Timber
  */
 class TmdbSource(private val context: Context) {
 	// TMDB provider name (lowercase, partial) -> app package on this TV
-	private val providerApps = listOf(
+	internal val providerApps = listOf(
 		"amazon prime video" to "com.amazon.firebat",
 		"tubi" to "com.tubitv.ott",
 		"pluto" to "tv.pluto.android",
@@ -97,7 +97,7 @@ class TmdbSource(private val context: Context) {
 	}
 
 	// v3 keys are short and go in the URL, v4 read tokens are long and go in a header
-	private suspend fun get(path: String) =
+	internal suspend fun get(path: String) =
 		if (apiKey.length > 40) Http.getJson("$BASE$path", mapOf("Authorization" to "Bearer $apiKey"))
 		else Http.getJson("$BASE$path&api_key=$apiKey")
 

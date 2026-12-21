@@ -63,4 +63,16 @@
 	<string name="resume_prompt">Resume %1$s?</string>
 	<string name="resume_prompt_yes">Resume</string>
 	<string name="resume_prompt_no">Stay on the home screen</string>
+	<string name="search">Search</string>
+	<string name="search_hint">Movie, series or channel…</string>
+	<string name="search_loading">Searching…</string>
+	<string name="search_none">Nothing found in your apps.</string>
+	<string name="search_failed">Search unavailable: check the Internet connection.</string>
+	<string name="search_titles">Movies and series</string>
+	<string name="search_channels">Pluto TV live channels</string>
+	<string name="search_in_apps">Search “%1$s” in</string>
+	<string name="search_not_in_apps">Not in your apps</string>
+	<string name="search_series">Series</string>
+	<string name="search_movie">Movie</string>
+	<string name="search_pluto_channel">Pluto TV channel</string>
 </resources>
